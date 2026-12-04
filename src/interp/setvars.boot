@@ -787,8 +787,7 @@ setOutputCharacters arg ==
     sayBrightly '" current choice of special characters looks like:"
     l := NIL
     for [char,:.] in $specialCharacterAlist repeat
-      s := STRCONC('"   ",PNAME char,'" is shown as ",
-        PNAME specialChar(char))
+      s := STRCONC('"   ", PNAME(char), '" is shown as ", specialChar(char))
       l := cons(s,l)
     sayAsManyPerLineAsPossible reverse l
 
