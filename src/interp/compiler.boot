@@ -630,7 +630,7 @@ setqSingle(id,val,m,E) ==
         T:= comp(val,m'',E) => T
         not get(id,"mode",E) and m'' ~= (maxm'':=maxSuperType(m'',E)) and
            (T:=comp(val,maxm'',E)) => T
-        (T:= comp(val,$EmptyMode,E)) and getmode(T.mode,E) =>
+        (T:= comp(val, $EmptyMode, E)) and getmode(opOf(T.mode), E) =>
           assignError(val,T.mode,id,m'')
   m'' = $EmptyMode and T.mode = $EmptyMode =>
       stackMessage ['"No mode in assignment to: ", id]
@@ -1136,7 +1136,7 @@ compColon([":",f,t],m,e) ==
   if not $bootStrapMode and $insideFunctorIfTrue and
     makeCategoryForm(t,e) is [catform,e] then
         e:= put(f,"value",[genSomeVariable(),t,$noEnv],e)
-  ["/throwAway",getmode(f,e),e]
+  ["/throwAway", getmode(opOf(f), e), e]
 
 unknownTypeError name ==
   name:=
@@ -1213,9 +1213,9 @@ coerceHard(T,m) ==
       [["QUOTE", INTERN(T.expr, "BOOT")], m, e]
   modeEqual(m', m) => [T.expr, m, e]
   STRINGP T.expr and T.expr = m => [T.expr, m, e]
-  pl' := getProplist(m', e)
+  pl' := getProplist(opOf(m'), e)
   check_prop(pl', m) => [T.expr, m, e]
-  pl := getProplist(m, e)
+  pl := getProplist(opOf(m), e)
   check_prop(pl, m') => [T.expr, m, e]
   isCategoryForm(m) =>
       $bootStrapMode = true => [T.expr, m, e]

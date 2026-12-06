@@ -298,8 +298,7 @@ mkEvalableCategoryForm(c, e) ==       --from DEFINE
     MEMQ(op,$CategoryNames) =>
         [x, m, e] := compOrCroak(c, $EmptyMode, e)
         m=$Category => optFunctorBody x
-    get_database(op, 'CONSTRUCTORKIND) = 'category or
-      get(op,"isCategory",$CategoryFrame) =>
+    get_database(op, 'CONSTRUCTORKIND) = 'category =>
         [op,:[quotifyCategoryArgument x for x in argl]]
     [x, m, e] := compOrCroak(c, $EmptyMode, e)
     m=$Category => x
@@ -309,8 +308,9 @@ isDomainForm(D,e) ==
   --added for MPOLY 3/83 by RDJ
   MEMQ(IFCAR D, $SpecialDomainNames) or isFunctor D or
     -- ((D is ['Mapping,target,:.]) and isCategoryForm(target)) or
-     ((getmode(D, e) is ['Mapping, target, :.]) and isCategoryForm(target)) or
-       isCategoryForm(getmode(D, e)) or isDomainConstructorForm(D, e)
+     ((getmode(opOf(D), e) is ['Mapping, target, :.]) and
+       isCategoryForm(target)) or isCategoryForm(getmode(opOf(D), e)) or
+         isDomainConstructorForm(D, e)
 
 isDomainConstructorForm(D,e) ==
   D is [op,:argl] and (u:= get(op,"value",e)) and

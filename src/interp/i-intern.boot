@@ -393,7 +393,7 @@ insertShortAlist(prop,val,al) ==
   [[prop,:val],:al]
 
 transferPropsToNode(x,t) ==
-  propList := getProplist(x,$env)
+  propList := getProplist(opOf(x), $env)
   QLASSQ('Led,propList) or QLASSQ('Nud,propList) => nil
   node :=
     VECP t => t

@@ -312,7 +312,7 @@ mkDependentsHashTable() == --called by make-databases (database.boot)
     depTb
 
 getArgumentConstructors con == --called by mkDependentsHashTable
-  argtypes := IFCDR IFCAR getConstructorModemap con or return nil
+  argtypes := getConstructorSignature(con) or return nil
   fn argtypes where
     fn(u) == "union"/[gn x for x in u]
     gn(x) ==

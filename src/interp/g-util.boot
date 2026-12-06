@@ -324,8 +324,8 @@ opOf x ==
   atom x => x
   first x
 
-getProplist(x,E) ==
-  not atom x => getProplist(first x,E)
+getProplist(x, E) ==
+  not(SYMBOLP(x)) => nil
   u:= search(x,E) => u
   (pl:=search(x,$CategoryFrame)) =>
     pl
