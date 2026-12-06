@@ -41,6 +41,7 @@ $semanticErrorStack := []
 DROP(n, l) ==
     n >= 0 =>
         while n > 0 repeat
+            n := dec_SI(n)
             l := rest(l)
         l
     TAKE(#l + n, l)
@@ -91,7 +92,7 @@ displayComp level ==
   nil
 
 mkErrorExpr level ==
-  bracket ASSOCLEFT DROP(level-#$s,$s) where
+  bracket ASSOCLEFT(TAKE(level, $s)) where
     bracket l ==
       #l<2 => l
       l is [a,b] =>
