@@ -1,11 +1,32 @@
-)abbrev package CADEEP CompArgDeep
+)abbrev package CTESTS1 CompilerTests1
 ++ Long products of overloaded operations (issue #169).
-CompArgDeep(C): Exports == Implementation where
-  C: IntegralDomain
+CompilerTests1(C): Exports == Implementation where
+  C: Ring
   Exports ==> with
+    baseRing: () -> Ring
+    f1 : NonNegativeInteger -> List Integer
+    g1 : NonNegativeInteger -> List Integer
+    f2 : Integer -> Integer
     if C has Field then
         kleinJBounds: (C, C, Boolean) -> List C
   Implementation ==> add
+
+    baseRing() == C
+
+    f1(max) == [n for n in 1..max while n < 10]
+    g1(min) ==
+        res : List Integer := []
+        for n in min..min + 2 repeat res := cons(n, res)
+        reverse!(res)
+
+    app(g : Integer -> Integer, x : Integer) : Integer == g(x)
+    f2(n) ==
+        sign : Integer -> Integer
+        sign := x +-> x + 1
+        if sign(n)$Integer > 0 then
+            sign := x +-> x + 100
+        app(sign, n)
+
     if C has Field then
         kleinJBounds(ql: C, qh: C, pos?: Boolean): List C ==
             tt2l := ql; tt2h := qh

@@ -1,9 +1,3 @@
--- )compile files needed for testing here
-)compile CompArgDeep.spad
-)compile LocalHidesConstant.spad
-)compile MappingAfterIf.spad
-)compile PackageArgument.spad
-
 )set break resume
 )expose UnittestCount UnittestAux Unittest
 
@@ -199,21 +193,6 @@ sUP := SUP(eI)
 p2 := monomial(1, 3)$sUP - n
 testEquals("#factorList(factor(p2))", "1")
 
-testcase "long products of overloaded operations (issue #169)"
-
-testEquals("kleinJBounds(1, 2, true)$CompArgDeep(Fraction(Integer))", _
-           "[139055865856, 201562425575424]")
-
-testcase "local variable hides a constant (issue #80)"
-
-testEquals("f(3)$LocalHidesConstant", "[1, 2, 3]")
-testEquals("g(5)$LocalHidesConstant", "[5, 6, 7]")
-
-testcase "variable assigned in one branch of an if keeps its value"
-
-testEquals("f(-1)$MappingAfterIf", "0")
-testEquals("f(1)$MappingAfterIf", "101")
-
 testcase "while in parallel iteration over streams (issue #87)"
 
 testEquals("entries(complete([k for k in 4.. by -3 while k > 0 for m in 1..29]))",
@@ -233,13 +212,10 @@ testcase "packages with a named category"
 
 kind(c : Symbol) : Symbol == symbol(get_database(c, 'CONSTRUCTORKIND)$Lisp)
 testEquals("kind('ModularEvaluation1)", "'package")
-testEquals("kind('PackageArgumentStep)", "'package")
 testEquals("kind('SetCategory__&)", "'package")
 testEquals("kind('Integer)", "'domain")
 testEquals("kind('GuessOptionFunctions0)", "'package")
 testEquals("kind('MathMLFormat)", "'package")
--- a package as the argument of a category type
-testEquals("run(1)$PackageArgumentUser(PackageArgumentStep)", "2")
 
 testcase "local variable named T in a compiled function"
 

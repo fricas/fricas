@@ -1,0 +1,29 @@
+)compile ts1.spad
+
+)set break resume
+)expose UnittestCount UnittestAux Unittest
+
+testsuite "compiler tests"
+
+testcase "Functions returning type"
+-- warning: the file must not be )compiled, nor )lib'd here, because this would
+-- make UNITCNT forget all counters.
+I := baseRing()$CompilerTests1(Integer)
+testEquals("1$I", "1")
+
+testcase "long products of overloaded operations (issue #169)"
+
+testEquals("kleinJBounds(1, 2, true)$CompilerTests1(Fraction(Integer))", _
+           "[139055865856, 201562425575424]")
+
+testcase "local variable hides a constant (issue #80)"
+
+testEquals("f1(3)$CompilerTests1(INT)", "[1, 2, 3]")
+testEquals("g1(5)$CompilerTests1(INT)", "[5, 6, 7]")
+
+testcase "variable assigned in one branch of an if keeps its value"
+
+testEquals("f2(-1)$CompilerTests1(INT)", "0")
+testEquals("f2(1)$CompilerTests1(INT)", "101")
+
+statistics()
