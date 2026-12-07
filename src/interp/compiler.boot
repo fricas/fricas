@@ -514,6 +514,10 @@ compForm1(form is [op,:argl],m,e) ==
       nil
   op is ["Sel", domain, op'] => compSel1(domain, op', argl, m, e)
 
+  -- try variable first
+  isSymbol(op) and get(op, "value", e) and
+        (T := compToApply(op, argl, m, e)) => T
+
   e:= addDomain(m,e) --???unnecessary because of comp2's call???
   (mmList:= getFormModemaps(form,e)) and (T:= compForm2(form,m,e,mmList)) => T
   compToApply(op,argl,m,e)
