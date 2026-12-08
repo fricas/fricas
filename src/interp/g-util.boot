@@ -635,3 +635,31 @@ charPosition(c,t,startpos) ==
     k := k+1
   k
 
+minimalise x ==
+  $hash : local := MAKE_HASHTABLE('EQUAL)
+  min x where
+    min x ==
+      y:=HGET($hash,x)
+      y => y
+      PAIRP x =>
+        x = '(QUOTE T) => '(QUOTE T)
+        -- copes with a particular Lucid-ism, God knows why
+        -- This circular way of doing things is an attempt to deal with Lucid
+        -- Who may place quoted cells in read-only memory
+        z := min first x
+        if not EQ(z, first x) then RPLACA(x, z)
+        z:=min CDR x
+        if not EQ(z,CDR x) then RPLACD(x,z)
+        HashCheck x
+      REFVECP x =>
+        for i in 0..MAXINDEX x repeat
+          x.i:=min (x.i)
+        HashCheck x
+      STRINGP x => HashCheck x
+      x
+    HashCheck x ==
+      y:=HGET($hash,x)
+      y => y
+      HPUT($hash,x,x)
+      x
+  x

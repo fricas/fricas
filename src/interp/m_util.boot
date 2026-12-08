@@ -246,8 +246,6 @@ find_file(name, ftl) ==
         res := make_input_filename2(name, ft)
     res
 
-erase_lib0(n, e) == erase_lib(make_filename2(n, e))
-
 make_fname(d, n, e) ==
     n = '"" => throwMessage '"name part can not be empty"
     n :=
@@ -274,6 +272,15 @@ is_system_path?(n) ==
     for i in 0..(#sr - 1) while res repeat
         res := n.i = sr.i
     res
+
+erase_lib(filearg) ==
+    if fricas_probe_file(filearg) then
+        remove_directory(filearg)
+
+erase_lib0(n, e) == erase_lib(make_filename2(n, e))
+
+copy_file(name1, name2) ==
+    run_program('"cp", ['"-r", name1, name2])
 
 delete_file(f) == DELETE_-FILE(f)
 

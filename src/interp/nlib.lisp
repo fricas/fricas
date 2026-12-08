@@ -75,12 +75,6 @@
 
 ;; cms file operations
 
-;; ($ERASE filearg) -> 0 if succeeds else 1
-(defun |erase_lib|(filearg)
-  (if (|fricas_probe_file| filearg)
-          (|remove_directory| filearg)
-      1))
-
 #+(or :abcl :clisp :cmu :ecl :gcl :lispworks :poplog)
 (defun delete-directory (dirname)
    (|run_program| "rm" (list "-r" dirname)))
@@ -104,9 +98,6 @@
     #+(or :clisp :openmcl :ecl)
     (|run_program| "mv" (list filespec2 filespec1))
  )
-
-(defun |copy_file|(name1 name2)
-   (|run_program| "cp" (list "-r" name1 name2)))
 
 (defun |can_open?| (f)
   (let ((s

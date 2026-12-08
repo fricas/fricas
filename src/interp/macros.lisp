@@ -42,32 +42,6 @@
 
 (in-package "BOOT")
 
-; moved from bootfuns.lisp
-
-;          Provide forward references to Boot Code for functions to be at
-;          defined at the boot level, but which must be accessible
-;          not defined at lower levels.
-
-(defmacro def-boot-var (p where) `(defparameter ,p nil ,where))
-
-(defmacro def-boot-val (p val where) `(defparameter ,p ,val ,where))
-
-(def-boot-val |$escape_val|  (string (code-char 27))
-   "string for single escape character")
-(def-boot-val |$boldString| (concatenate 'string |$escape_val| "[1m")
-  "switch into bold font")
-(def-boot-val |$normalString| (concatenate 'string |$escape_val| "[0;10m")
-  "switch back into normal font")
-(def-boot-val |$BreakMode| '|query|                 "error.boot")
-
-(def-boot-var |$reportBottomUpFlag|                 "Interpreter>SetVarT.boot")
-(def-boot-val |$SetFunctions| nil  "checked in SetFunctionSlots")
-
-(def-boot-val |$inputPromptType| '|step|  "checked in MKPROMPT")
-(def-boot-val |$IOindex| 0                 "step counter")
-
-; End of moved fragment
-
 (setq |$Newline| #\Newline)
 
 ;; Common lisp control variables
@@ -171,11 +145,6 @@
 ; 22 INPUT/OUTPUT
 
 ; 22.3.1 Output to Character Streams
-
-(defvar |$highlightFontOn| (concat " " |$boldString|)
-                     "switch to highlight font")
-(defvar |$highlightFontOff| (concat |$normalString| " ")
-                     "return to normal font")
 
 (defun SAY (&rest x) (progn (MESSAGEPRINT X) (TERPRI)))
 

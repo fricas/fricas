@@ -82,6 +82,10 @@ $testingSystem := false
 $sayBrightlyStream := nil
 $highlightAllowed := false
 
+$escape_val := STRING(CODE_-CHAR(27))
+$highlightFontOff := CONCAT($escape_val, '"[0;10m", '" ")
+$highlightFontOn := CONCAT('" ", $escape_val, '"[1m")
+
 DEFPARAMETER($testingErrorPrefix, '"Daly Bug")
 
 escape_strings(l) ==

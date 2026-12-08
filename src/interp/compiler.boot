@@ -79,23 +79,19 @@ compTopLevel(x,m,e) ==
   $envHashTable : local := MAKE_HASHTABLE('EQUAL)
   initEnvHashTable(e)
   initEnvHashTable($CategoryFrame)
-  -- The next line allows the new compiler to be tested interactively.
-  compFun := 'compOrCroak
   x is ["DEF",:.] or x is ["where",["DEF",:.],:.] =>
-    ([val,mode,.]:= FUNCALL(compFun,x,m,e); [val,mode,e])
         --keep old environment after top level function defs
-  FUNCALL(compFun,x,m,e)
+        ([val, mode, .] := compOrCroak(x, m, e); [val, mode, e])
+  compOrCroak(x, m, e)
 
 compUniquely(x,m,e) ==
   $compUniquelyIfTrue: local:= true
   CATCH("compUniquely",comp(x,m,e))
 
-compOrCroak(x,m,e) == compOrCroak1(x,m,e,'comp)
-
-compOrCroak1(x,m,e,compFn) ==
-  fn(x,m,e,nil,nil,compFn) where
-    fn(x,m,e,$compStack,$compErrorMessageStack,compFn) ==
-      T:= CATCH("compOrCroak",FUNCALL(compFn,x,m,e)) => T
+compOrCroak(x,m,e) ==
+  fn(x, m, e, nil, nil) where
+    fn(x, m, e, $compStack, $compErrorMessageStack) ==
+      T:= CATCH("compOrCroak", comp(x, m, e)) => T
       -- stackAndThrow does the appropriate THROW
       $compStack:= [[x,m,e,$exitModeStack],:$compStack]
       $s:=

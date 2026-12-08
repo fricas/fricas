@@ -38,6 +38,11 @@ $displayStartMsgs := nil
 
 $localVars := []
 
+$BreakMode := 'query
+$inputPromptType := 'step
+$IOindex := 0
+$SetFunctions := nil
+
 
  -- These were originally in SPAD LISP
 
