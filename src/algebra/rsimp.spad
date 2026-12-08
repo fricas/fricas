@@ -24,13 +24,130 @@ CheapIntegerSquareFree() : Exports == Implementation where
         pr := perfectNthRoot(u1)$IntegerRoots(Z)
         [u0, cons(["nil", pr.base, pr.exponent]$fac_RZ, fl)]
 
+)abbrev package FSROOT FunctionSpaceRoot
+++ Description: This package simpilfies roots
+FunctionSpaceRoot(R, F) : Exports == Implementation where
+  R : Join(GcdDomain, RetractableTo(Integer), ComparableRepresentation,
+           LinearlyExplicitOver(Integer))
+  F : Join(AlgebraicallyClosedFunctionSpace(R))
+  N ==> NonNegativeInteger
+  Z ==> Integer
+  Q ==> Fraction(Z)
+  rR ==> Record(e : Q, r : F, c : F)
+  fr_F ==> Record(factor : F, exponent : Z)
+  fRes ==> Record(coef : F, factors : List(fr_F))
+  Exports ==> with
+    froot : (F, N) -> rR
+      ++ froot(f, n) returns [e, r, c] such that \spad{f = (r^e*c)^n}
+      ++ and numerator and denominator of r contain no polynomial factors
+      ++ of degree n or bigger.
+    square_free_R : R -> fRes
+      ++ square_free_R should be local but conditional
+  Implementation ==> add
+
+    K ==> Kernel(F)
+    P ==> SparseMultivariatePolynomial(R, K)
+
+    fac_RZ ==> Record(flag : Union("nil", "sqfr", "irred", "prime"),
+                      factor : Z, exponent : N)
+
+    fac_RR ==> Record(flag : Union("nil", "sqfr", "irred", "prime"),
+                      factor : R, exponent : N)
+
+    fac_RP ==> Record(flag : Union("nil", "sqfr", "irred", "prime"),
+                      factor : P, exponent : N)
+
+    Zf_to_fRes(u : Z, fl : List(fac_RZ)) : fRes ==
+        nfl : List(fr_F) := [[f1.factor::R::F, f1.exponent]$fr_F for f1 in fl]
+        [u::R::F, nfl]
+
+    RF_to_fRes(u : R, fl : List(fac_RR)) : fRes ==
+        nfl : List(fr_F) := [[f1.factor::F, f1.exponent]$fr_F for f1 in fl]
+        [u::F, nfl]
+
+    PF_to_fRes(u : P, fl : List(fac_RP)) : fRes ==
+        nfl : List(fr_F) := [[f1.factor::F, f1.exponent]$fr_F for f1 in fl]
+        [u::F, nfl]
+
+    combine_factors(f1 : fRes, f2 : fRes) : fRes ==
+        [f1.coef*f2.coef, concat(f1.factors, f2.factors)]
+
+    quotient_factorization(f1 : fRes, f2 : fRes) : fRes ==
+        fl2 := [[fr.factor, -fr.exponent]$fr_F for fr in f2.factors]
+        [f1.coef/f2.coef, concat(f1.factors, fl2)]
+
+    cheap_integer_square_free(x : Z) : fRes ==
+        fr1 := square_free(x)$CheapIntegerSquareFree()
+        Zf_to_fRes(fr1.coef, fr1.factors)
+
+    square_free_R0(r : R) : fRes == [1, [[r::F, 1]$fr_F]]
+
+    if R has RetractableTo Q then
+        square_free_R(r : R) : fRes ==
+            (uq := retractIfCan(r)@Union(Q, "failed")) case Q =>
+                q := uq::Q
+                f1 := cheap_integer_square_free(numer(q))
+                f2 := cheap_integer_square_free(denom(q))
+                quotient_factorization(f1, f2)
+            square_free_R0(r)
+
+    else if R has RetractableTo Z then
+        square_free_R(r : R) : fRes ==
+            (uq := retractIfCan(r)@Union(Z, "failed")) case Z =>
+                cheap_integer_square_free(uq)
+            square_free_R0(r)
+    else
+        square_free_R(r : R) : fRes == square_free_R0(r)
+
+    square_free_P(p : P) : fRes ==
+        ground?(p) => square_free_R(ground(p))
+        c := content(p)
+        f1 := square_free_R(c)
+        p := (p exquo c::P)::P
+        f2f := squareFree(p)
+        f2 := PF_to_fRes(unit(f2f), factorList(f2f))
+        combine_factors(f1, f2)
+
+    square_free_F(x : F) : fRes ==
+        f1 := square_free_P(numer(x))
+        f2 := square_free_P(denom(x))
+        quotient_factorization(f1, f2)
+
+    froot(x : F, n : N) : rR ==
+        f := square_free_F(x)
+        nfl : List(fr_F) := []
+        c : F := 1
+        for fr in f.factors repeat
+            f1 := fr.factor
+            (e1 := fr.exponent) > 0 =>
+                (q, r) := divide(e1, n)
+                c := c*f1^q
+                nfl := cons([f1, r]$fr_F, nfl)
+            (q, r) := divide(-e1, n)
+            c := c*f1^(-q)
+            nfl := cons([f1, -r]$fr_F, nfl)
+        le := [fr.exponent for fr in nfl]
+        e1 : Z := 1
+        if f.coef = 1 then
+            e1 := gcd(le)
+            if e1 < 0 then
+                e1 := -e1
+            if e1 > 0 then
+                le := [(ei exquo e1)::Z for ei in le]
+                if every?(ei +-> ei < 0, le) then
+                    le := [-ei for ei in le]
+                    e1 := -e1
+        lf := [(fr.factor)^ei for fr in nfl for ei in le]
+        rr : F := reduce(_*, lf, 1$F)
+        [e1/n, f.coef*rr, c]
+
 )abbrev package ROOTUT RootUtilities
 ++ Description: This package implements 'complex_roots'.
 RootUtilities(R, F) : Exports == Implementation where
   R : Join(GcdDomain, RetractableTo(Integer), ComparableRepresentation,
-           LinearlyExplicitOver Integer)
-  F : Join(AlgebraicallyClosedFunctionSpace R,
-          TranscendentalFunctionCategory)
+           LinearlyExplicitOver(Integer))
+  F : Join(AlgebraicallyClosedFunctionSpace(R),
+           TranscendentalFunctionCategory)
   C_rec ==> Record(real : F, imag : F)
   r_rec ==> Record(reals : List(F), complexes : List(C_rec))
   SUP ==> SparseUnivariatePolynomial
@@ -72,25 +189,65 @@ RootUtilities(R, F) : Exports == Implementation where
 
     if F has PolynomialFactorizationExplicit then
 
-        my_sqrt(a : F) : F ==
+        my_sqrtu(a : F) : Union(F, "failed") ==
             p := monomial(1, 2)$UP - a::UP
             fr := factor(p)
             fl := factorList(fr)
-            #fl = 1 => sqrt(a)
+            #fl = 1 => "failed"
             fr1 := fl(1).factor
             degree(fr1) ~= 1 => error "impossible"
             -coefficient(fr1, 0)/coefficient(fr1, 1)
 
-        my_root3(a : F) : F ==
+        my_sqrt2(a : F) : F ==
+            na := numer(a)
+            da := denom(a)
+            #(dv := variables(da)) ~= 1 => sqrt(a)
+            dk := dv(1)
+            uda := univariate(da, dk)
+            degree(uda) ~= 1 or reductum(uda) ~= 0 => sqrt(a)
+            cdk := coefficient(uda, 1)
+            op := operator(dk)
+            not(is?(op, 'nthRoot)) => sqrt(a)
+            ak := argument(dk)
+            not(retract(ak(2))@Integer = 2) or
+                not(member?(dk, variables(na))) => sqrt(a)
+            rr := ak(1)
+            una := univariate(na, dk)
+            degree(una) > 1 => error "Unsiplified square root"
+            na1 := coefficient(una, 1)::F*rr +
+                   coefficient(una, 0)::F*dk::F
+            sqrt(na1/(cdk::F*rr))
+
+        my_sqrt(a : F) : F ==
+            rec := froot(a, 2)$FunctionSpaceRoot(R, F)
+            rec.e = 0 => rec.c
+            a1 := rec.r
+            sru := my_sqrtu(a1)
+            sr : F :=
+                sru case F => sru::F
+                my_sqrt2(a1)
+            rec.c*sr^numer(rec.e)
+
+        my_root3u(a : F) : Union(F, "failed") ==
             p := monomial(1, 3)$UP - a::UP
             fr := factor(p)
             fl := factorList(fr)
-            #fl = 1 => a^(1/3)
+            #fl = 1 => "failed"
             fr1 := fl(1).factor
             if degree(fr1) ~= 1 then
                 fr1 := fl(2).factor
             degree(fr1) ~= 1 => error "impossible"
             -coefficient(fr1, 0)/coefficient(fr1, 1)
+
+        my_root3(a : F) : F ==
+            rec := froot(a, 3)$FunctionSpaceRoot(R, F)
+            rec.e = 0 => rec.c
+            a1 := rec.r
+            qru := my_root3u(a1)
+            qr : F :=
+                qru case F => qru::F
+                a1^(1/3)
+            rec.c*qr^numer(rec.e)
 
         do_rp(r : F, q : F, res1 : r_rec) : Union(r_rec, "failed") ==
             (su := sign(q)) case "failed" => "failed"
