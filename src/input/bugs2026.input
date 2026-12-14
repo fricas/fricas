@@ -246,4 +246,27 @@ testEquals("wholeRagits(v)", "rw.int")
 testEquals("prefixRagits(v)", "rw.pfx")
 testEquals("cycleRagits(v)", "rw.cyc")
 
+testcase "TexFormat escapes TeX special characters in symbols"
+
+tx(o : OutputForm) : String == concat(tex(o::TexFormat))
+caret := tx(('_^)::OutputForm)
+testEquals("caret", "_"\wedge_"")
+iform := tx(convert([convert('_^)@InputForm, 'x::InputForm, _
+                     2::InputForm])@InputForm::OutputForm)
+iformTeX := "\left( {\wedge} \ x \ 2 \right)"
+testEquals("iform", "iformTeX")
+syms := ["a&b", "a#b", "a$b", "a%b", "a{b}", "a~b", "a\b", "a__b"]
+symsTeX := ["a\&b", "a\#b", "a\$b", "a\%b", "a\{b\}", "a{\tilde{}}b", _
+            "a{\backslash}b", "a\__b"]
+symsOut := [tx((s::Symbol)::OutputForm) for s in syms]
+testEquals("symsOut", "symsTeX")
+-- with a space the symbol is set in text mode
+spaced := tx(("a b^c"::Symbol)::OutputForm)
+spacedTeX := " \mbox{\rm a b\^{}c} "
+testEquals("spaced", "spacedTeX")
+-- other atoms are left alone, except for the underscore
+msg := tx(message("\alpha^2_n")$OutputForm)
+msgTeX := "\alpha^2\__n"
+testEquals("msg", "msgTeX")
+
 statistics()
