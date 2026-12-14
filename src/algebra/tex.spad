@@ -152,6 +152,7 @@ TexFormat() : public == private where
 
     addBraces :      S -> S
     addBrackets :    S -> S
+    escapeChar :     (Character, Boolean, Boolean) -> S
     group :          S -> S
     formatBinary :   (SY, L(E), I) -> S
     formatFunction : (E, L E, I) -> S
@@ -227,6 +228,20 @@ TexFormat() : public == private where
       (reverse l) :: E
 
     -- local function definitions
+
+    -- escapeChar(c, sym?, text?) is the TeX for the character c of an
+    -- atom.  In a symbol (sym? true) every character special to TeX is
+    -- escaped, as in FormatMathJax, in math mode or, if text? is true,
+    -- in text mode (inside \mbox).  In other atoms only the underscore
+    -- is escaped, so that TeX put into an OutputForm on purpose survives.
+    escapeChar(c : Character, sym? : Boolean, text? : Boolean) : S ==
+      c = char "__" => "\__"
+      not sym? => c::S
+      c = char "^" => (text? => "\^{}"; "{\wedge}")
+      c = char "~" => (text? => "\~{}"; "{\tilde{}}")
+      c = char "\" => (text? => "$\backslash$"; "{\backslash}")
+      position(c, "{}$%#&", 1) > 0 => concat("\", c::S) --$
+      c::S
 
     ungroup(str : S) : S ==
       len : I := #str
@@ -616,11 +631,12 @@ TexFormat() : public == private where
               s := concat(s, (str(i))::S)
           concat(s, "#")
         len = 1 and str(1) = char(" ") => "{\ }"
-        -- escape the underscore character
+        -- escape the characters special to TeX
+        sym? := symbol?(expr)
+        text? := position(char(" "), str) > 0
         s := ""
         for i in 1..len repeat
-            s := concat(s, (if str(i) = char("__") then "\__"
-                                                   else (str(i))::S))
+            s := concat(s, escapeChar(str(i), sym?, text?))
         str := s
         len > 1 and digit?(str(1)) => group(str) -- should handle floats
         if symbol?(expr) then
