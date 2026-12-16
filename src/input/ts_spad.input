@@ -1,4 +1,8 @@
 )compile ts1.spad
+-- Forget the category, so that )library sees the domain before its
+-- argument category, like in a fresh session.
+)lisp (remprop '|CompilerTestsCategory| 'database)
+)library CTESTSD CTESTSC
 
 )set break resume
 )expose UnittestCount UnittestAux Unittest
@@ -29,5 +33,11 @@ testEquals("f2(1)$CompilerTests1(INT)", "101")
 testcase "shadowing by local variable"
 
 testEquals("f3(1)$CompilerTests1(INT)", "10")
+
+testcase "library loaded before its argument category"
+
+cT := CompilerTestsDomain(CompilerTestsInteger)
+testEquals("unparse(cT::InputForm)",
+           "_"CompilerTestsDomain(CompilerTestsInteger())_"")
 
 statistics()

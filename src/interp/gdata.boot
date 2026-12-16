@@ -574,11 +574,17 @@ merge_info_from_objects(files, options, make_database?) ==
             asos := [nf, :asos]
         FORMAT(true, '"   )library cannot find the file ~a.~%", fname)
 
+    loaded := []
     for fname in nreverse(nrlibs) repeat
         key := file_basename(file_directory(fname))
         object := STRCONC(file_directory(fname), "/", key)
-        merge_info_from_nrlib(key, fname, object, make_database?, expose,
-                              noquiet)
+        con := merge_info_from_nrlib(key, fname, object, make_database?,
+                                     expose, noquiet)
+        loaded := [con, :loaded]
+    -- Cosig of a constructor depends on categories which may be loaded
+    -- after it, so we need to recompute it.
+    for con in loaded repeat
+        finish_con_dbstruct(con)
     for fname in nreverse(asys) repeat
         object := drop_extention(fname)
         merge_info_from_asy(astran(fname), object, only, make_database?,
@@ -754,6 +760,7 @@ merge_info_from_nrlib1(in_f, key, object, make_database?, expose,
     spad_set_autoload(key)
     if noquiet then
         say_load_msg(key, object)
+    key
 
 merge_info_from_nrlib(key, nrlib, object, make_database?, expose,
                       noquiet) ==
