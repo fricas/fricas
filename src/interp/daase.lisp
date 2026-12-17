@@ -205,7 +205,7 @@ Parts of the datatabase which was not pre-loaded is still
 ;  stored in the symbol-function of the G-filename (e.g. G-basic)
 ;  (see set-file-getter function)
 ;  and an autoloader stored in the symbol-function of every domain
-;  in the basic.as file ( asharpMkAutoloadFunctor )
+;  in the basic.as file ( set_asharp_autoload_functor )
 ; When a domain is needed the autoloader for the domain is executed.
 ;  this autoloader invokes file-getter-name to get the name of the
 ;  file (eg basic) and evaluates the name. the FIRST time this is done
@@ -269,7 +269,7 @@ Parts of the datatabase which was not pre-loaded is still
 
 
 (defun |set_asharp_autoload_category| (file cname asharp-name cosig)
-  (asharpMkAutoLoadFunctor file cname asharp-name cosig)
+  (|set_asharp_autoload_functor| file cname asharp-name cosig)
   (let ((packname (INTERN (STRCONC cname '"&"))))
     (setf (symbol-function packname)
   #'(lambda (self &rest args)
