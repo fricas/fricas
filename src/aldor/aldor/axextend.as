@@ -564,26 +564,11 @@ extend Vector(S: Type): with {
 extend Matrix(R: Ring): with {
 	apply:		(%, Integer, Integer)    -> R;
 	set!: 		(%, Integer, Integer, R) -> R;
-	qelt:		(%, Integer, Integer)    -> R;
-	qsetelt!:	(%, Integer, Integer, R) -> R;
 } == add {
-	Rep ==> BArr;
-	import from Rep;
-	asR(x) ==> x pretend R;
-
-	local apply(m: %, i: SI): BArr == rep(m).i pretend BArr;
-	local dec2si(x: Integer): SingleInteger == (x-1) pretend SI;
-	apply(m: %, i: I, j: I): R == asR((m).(dec2si i).(dec2si j));
-	set!(m: %, i: I, j: I, v: R): R == {
-		(set!((m).(dec2si i),(dec2si j), v pretend BVal));
-		v
-	}
-
-	qelt(m: %, i: I, j: I): R == asR((m).(dec2si i).(dec2si j));
-	qsetelt!(m: %, i: I, j: I, v: R): R == {
-		(set!((m).(dec2si i),(dec2si j), v pretend BVal));
-		v
-	}
+	-- FriCAS stores a matrix as a two-dimensional Lisp array; use its
+	-- own (1-based) element access.
+	apply(m: %, i: Integer, j: Integer): R == qelt(m, i, j);
+	set!(m: %, i: Integer, j: Integer, v: R): R == qsetelt!(m, i, j, v);
 }
 
 ShouldHaveSegmentGenerator(S) ==>
