@@ -36,6 +36,7 @@ $docHash  := MAKE_HASHTABLE('EQUAL)
 $conHash  := MAKE_HASHTABLE('EQUAL)
 $opHash   := MAKE_HASHTABLE('EQUAL)
 $asyPrint := false
+$asy_niladics := nil
 
 astran asyFile ==
 --global hash tables for new compiler
@@ -336,7 +337,7 @@ asytran fn ==
   inStream := OPEN fn
   sayBrightly ['"   Reading ",fn]
   u := READ(inStream)
-  $niladics := mkNiladics u
+  $niladics := APPEND(mkNiladics u, $asy_niladics)
   for d in u repeat
     ['Declare,name,:.] := d
     name = "%%" => 'skip       --skip over top-level properties
@@ -346,6 +347,12 @@ asytran fn ==
     HPUT($docHash,name,$docHashLocal)
   CLOSE inStream
   'done
+
+asyFileNiladics fn ==
+  inStream := OPEN fn
+  u := READ(inStream)
+  CLOSE(inStream)
+  mkNiladics u
 
 mkNiladics u ==
   [name for x in u | x is ['Declare,name,y,:.] and y isnt ['Apply,'_-_>,:.]]

@@ -1,0 +1,24 @@
+)set break resume
+
+)co lorder.as
+)co lcat.as )moreargs "-Fao"
+)co ldom.as
+-- Forget SplitCat, so that )library sees the domains before their
+-- argument category, like in a fresh session.
+)lisp (remprop '|SplitCat| 'database)
+)library ldom lcat
+
+)expose UnittestCount UnittestAux Unittest
+testsuite "AldorLibOrder"
+testcase "category defined after its domains"
+
+testEquals("lval(lpair(3)$LatePair(LateInt, LateInt))", "3")
+testEquals("unparse(LatePair(LateInt, LateInt)::InputForm)",
+           "_"LatePair(LateInt(),LateInt())_"")
+
+testcase "category in a file loaded after its domains"
+
+testEquals("sval(spair(4)$SplitPair(SplitInt, SplitInt))", "4")
+testTrue("SplitPair(SplitInt, SplitInt) has SplitCat")
+
+statistics()
