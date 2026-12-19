@@ -110,6 +110,11 @@ asMakeAlist con ==
       SUBLISLIS(talist, falist, $constructorCategory)
     SUBLISLIS(falist, IFCDR form, $constructorCategory)
   if constructorCategory='Category then kind := 'category
+  -- Aldor puts signatures given by 'with { ... }' only in domExports,
+  -- so add the ones which are not in the category
+  if kind ~= 'category then
+      constructorCategory := asAddSignatures(kind, form,
+                                 constructorCategory, opAlist)
   exportAlist := asGetExports(kind, form, constructorCategory)
   constructorModemap  := SUBLISLIS(falist, IFCDR form, modemap)
 --TTT fix a niladic category constructormodemap (remove the joins)
@@ -133,15 +138,35 @@ asMakeAlist con ==
   if $asyPrint then asyDisplay(con,res)
   res
 
+asAddSignatures(kind, conform, catform, opAlist) ==
+  known := asGetExports(kind, conform, catform)
+  new := []
+  for [op, :items] in opAlist repeat
+    sigs := [CAADR(x) for x in known | CAR(x) = op]
+    for item in items repeat
+      -- item is [sig], [sig, nil, pred] or [sig, nil, pred, 'ASCONST]
+      sig := CAR(item)
+      member(sig, sigs) => nil
+      sigs := [sig, :sigs]
+      s :=
+        MEMQ('ASCONST, item) => ['SIGNATURE, op, sig, 'constant]
+        ['SIGNATURE, op, sig]
+      pred := IFCAR(IFCDR(IFCDR(item)))
+      if pred and pred ~= true then s := ['IF, pred, s, 'noBranch]
+      new := [s, :new]
+  null(new) => catform
+  new := NREVERSE(new)
+  catform is ['CATEGORY, k, :items] => ['CATEGORY, k, :items, :new]
+  catform is ['Join, :cats] => ['Join, :cats, ['CATEGORY, 'domain, :new]]
+  ['Join, catform, ['CATEGORY, 'domain, :new]]
+
 asGetExports(kind, conform, catform) ==
   [., :op_lst] := categoryParts1(kind, conform, catform, false) or return nil
   -- ensure that signatures are lists
   [[op, sigpred] for [op,sig,:pred] in op_lst] where
     sigpred ==
-      pred :=
-        pred = "T" => nil
-        pred
-      [sig, nil, :pred]
+      pred = "T" => [sig, nil]
+      [sig, nil, pred]
 
 asMakeAlistForFunction fn ==
   record := HGET($conHash,fn)
@@ -202,7 +227,10 @@ asGetModemaps(opAlist,oform,kind,modemap) ==
 --  the code seems to oscillate between generating $FormalMapVariableList
 --  and generating $TriangleVariableList
   for [op,:itemlist] in SUBLISLIS(rpvl, $FormalMapVariableList,opAlist) repeat
-    for [sig0, pred] in itemlist repeat
+    for item in itemlist repeat
+      -- item is [sig] or [sig, nil, pred]
+      sig0 := first(item)
+      pred := IFCAR(IFCDR(IFCDR(item)))
       sig := SUBST(dc, "%", sig0)
       pred := SUBST(dc, "%", pred)
       sig := SUBLISLIS(rpvl, IFCDR oform, sig)
