@@ -123,8 +123,8 @@ systemDependentMkAutoload(fn,cnam) ==
          file := get_database(cnam, 'OBJECT)
          SET_-LIB_-FILE_-GETTER(file, cnam)
          kind = 'category =>
-              ASHARPMKAUTOLOADCATEGORY(file, cnam, asharpName, cosig)
-         ASHARPMKAUTOLOADFUNCTOR(file, cnam, asharpName, cosig)
+              set_asharp_autoload_category(file, cnam, asharpName, cosig)
+         set_asharp_autoload_functor(file, cnam, asharpName, cosig)
     spad_set_autoload(cnam)
 
 autoLoad(cname) ==
