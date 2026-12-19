@@ -527,6 +527,11 @@ true_name(p) == NAMESTRING(TRUENAME(p))
 check_for_ext(fn, ext) ==
     fricas_probe_file(STRCONC(fn, ext))
 
+compile_aldor_object(fname) ==
+    $options : local := [['quiet], ['nolibrary]]
+    compileAsharpCmd1([fname])
+    STRCONC(file_basename(fname), '".asy")
+
 merge_info_from_objects(files, options, make_database?) ==
     dir := nil
     only := []
@@ -581,6 +586,9 @@ merge_info_from_objects(files, options, make_database?) ==
         object := STRCONC(file_directory(fname), "/", key)
         merge_info_from_nrlib(key, fname, object, make_database?, expose,
                               noquiet)
+    -- .ao files without .asy are compiled first, like by ')compile'
+    for fname in asos repeat
+        asys := [compile_aldor_object(fname), :asys]
     -- Aldor files may use constructors from each other
     $asy_niladics : local := []
     for fname in asys repeat
@@ -589,12 +597,6 @@ merge_info_from_objects(files, options, make_database?) ==
     for fname in nreverse(asys) repeat
         object := drop_extention(fname)
         aldor := APPEND(merge_info_from_asy(astran(fname), object, only,
-                          make_database?, expose, noquiet), aldor)
-    for fname in nreverse(asos) repeat
-        object := drop_extention(fname)
-        ASHARP(fname)
-        file := astran(STRCONC(file_basename(fname), ".asy"))
-        aldor := APPEND(merge_info_from_asy(file, object, only,
                           make_database?, expose, noquiet), aldor)
     -- Computed cosig of Aldor constructor depends on categories
     -- which may be loaded after it, so we need to recompute it.
