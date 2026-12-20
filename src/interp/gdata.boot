@@ -406,8 +406,10 @@ set_dbstruct(dbstruct, fetch_data, ds, strip_path?, constructorform,
         FUNCALL(fetch_data, ds, '"predicates")
     dbstruct.$niladic_ind :=
         FUNCALL(fetch_data, ds, '"NILADIC")
+    -- the compiler stores cosig, older libraries need it computed
     dbstruct.$cosig_ind :=
-        compute_cosig(dbstruct.$constructormodemap_ind)
+        FUNCALL(fetch_data, ds, '"cosig") or
+            compute_cosig(dbstruct.$constructormodemap_ind)
     dbstruct.$object_ind := object
     kind
 
@@ -580,7 +582,7 @@ merge_info_from_objects(files, options, make_database?) ==
         object := STRCONC(file_directory(fname), "/", key)
         con := merge_info_from_nrlib(key, fname, object, make_database?,
                                      expose, noquiet)
-        loaded := [con, :loaded]
+        if con then loaded := [con, :loaded]
     -- Aldor files may use constructors from each other
     $asy_niladics : local := []
     for fname in asys repeat
@@ -596,8 +598,10 @@ merge_info_from_objects(files, options, make_database?) ==
         file := astran(STRCONC(file_basename(fname), ".asy"))
         aldor := APPEND(merge_info_from_asy(file, object, only,
                           make_database?, expose, noquiet), aldor)
-    -- Cosig of a constructor depends on categories which may be loaded
-    -- after it, so we need to recompute it.
+    -- Computed cosig of a constructor depends on categories which may
+    -- be loaded after it, so we need to recompute it.  This is needed
+    -- for Aldor libraries and for libraries compiled before cosig was
+    -- stored.
     for con in loaded repeat
         finish_con_dbstruct(con)
     for [con, kind, object, asharp_name] in aldor repeat
@@ -769,6 +773,8 @@ merge_info_from_nrlib1(in_f, key, object, make_database?, expose,
     spad_set_autoload(key)
     if noquiet then
         say_load_msg(key, object)
+    -- return key if cosig had to be computed
+    fetch_data_from_file(ds, '"cosig") => nil
     key
 
 merge_info_from_nrlib(key, nrlib, object, make_database?, expose,
