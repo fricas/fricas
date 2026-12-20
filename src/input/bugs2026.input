@@ -269,4 +269,38 @@ msg := tx(message("\alpha^2_n")$OutputForm)
 msgTeX := "\alpha^2\__n"
 testEquals("msg", "msgTeX")
 
+testcase "defaults for PolynomialFactorizationExplicit"
+
+-- factor calls 'factorSquareFreePolynomial' from the base field
+p1 : UP('y, UP('x, EXPR INT)) := (y - x)^2*(y + sin(a)*x)
+f1 := factor(p1)
+testEquals("sort([f.exponent for f in factorList(f1)])", "[1, 2]")
+testTrue("(expand(f1) = p1)@Boolean")
+
+s2 := sqrt(2)$AN
+p2 : UP('y, UP('x, AN)) := (y - s2*x)*(y + s2*x + 1)
+f2 := factor(p2)
+testEquals("#factorList(f2)", "2")
+testTrue("(expand(f2) = p2)@Boolean")
+
+m := monomial(1, 2)$SUP(FRAC INT) - 2
+sAE := SAE(FRAC INT, SUP(FRAC INT), m)
+p3 : UP('y, UP('x, sAE)) := (y - x)^2*(y + x)
+f3 := factor(p3)
+testEquals("sort([f.exponent for f in factorList(f3)])", "[1, 2]")
+testTrue("(expand(f3) = p3)@Boolean")
+
+q1 : SUP(FRAC INT) := monomial(1, 2) - 1
+testTrue("(squareFreePolynomial(q1^2)$FRAC(INT) = squareFree(q1^2))@Boolean")
+q2 : SUP(POLY INT) := monomial(1, 2) - z^2
+testTrue("(squareFreePolynomial(q2^2)$POLY(INT) = squareFree(q2^2))@Boolean")
+q3 : SUP(EXPR INT) := monomial(1, 2) - z^2
+testTrue("(squareFreePolynomial(q3^2)$EXPR(INT) = squareFree(q3^2))@Boolean")
+testTrue("(factorSquareFreePolynomial(q3)$EXPR(INT) = factor(q3))@Boolean")
+q4 : SUP(COMPLEX INT) := monomial(1, 2) + 1
+testTrue("(squareFreePolynomial(q4^2)$COMPLEX(INT) = squareFree(q4^2))@Boolean")
+q5 : SUP(AN) := monomial(1, 2) - 2
+testTrue("(squareFreePolynomial(q5^2)$AN = squareFree(q5^2))@Boolean")
+testEquals("#factorList(factorSquareFreePolynomial(q5)$AN)", "1")
+
 statistics()
