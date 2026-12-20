@@ -188,6 +188,9 @@ finalizeLisplib(libFile) ==
   lisplibWrite('"constructorForm", removeZeroOne($lisplibForm), libFile)
   lisplibWrite('"constructorKind", kind := $lisplibKind, libFile)
   lisplibWrite('"constructorModemap", removeZeroOne($lisplibModemap), libFile)
+  -- which arguments are types, while their categories are known
+  lisplibWrite('"cosig", compute_cosig(removeZeroOne($lisplibModemap)),
+               libFile)
   $lisplibCategory:= $lisplibCategory or $lisplibModemap.mmTarget
   -- set to target of modemap for package/domain constructors;
   -- to the right-hand sides (the definition) for category constructors
