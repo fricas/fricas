@@ -157,15 +157,6 @@ Parts of the datatabase which was not pre-loaded is still
 ;;; Below is support for files produced by Aldor compiler
 ;;;
 
-(defvar |$asharp_flags| "-O -lfricas -Fasy -Flsp" "library compiler flags")
-
-(defun ASHARP (file &optional (flags |$asharp_flags|))
- "call the aldor compiler"
- (#| system::system |#
-   obey
-   (concatenate 'string |$spadroot| "/compiler/bin/aldor "
-    flags " " file)))
-
 (defun |asharp_global_name| (name key code)
     (foam::axiomxl-global-name name key code))
 
