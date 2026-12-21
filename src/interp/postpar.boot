@@ -81,7 +81,6 @@ postTran x ==
   op = "Reduce" => postReduce(x)
   op = "," => postComma(x)
   op = ";" => postSemiColon(x)
-  op = "where" => postWhere(x)
   op = "if" => postIf(x)
   op = "Join" => postJoin(x)
   op = "Signature" => postSignature(x)
@@ -90,7 +89,6 @@ postTran x ==
   op = "==>" => postMDef(x)
   op = "->" => postMapping(x)
   op = "=>" => postExit(x)
-  op = "@Tuple" => postTuple(x)
   op is ['Sel, a, b] =>
     u:= postTran [b,:rest x]
     [postTran op,:rest u]
@@ -145,8 +143,6 @@ postMakeCons l ==
   ['cons,postTran first l,postMakeCons rest l]
 
 postAtom x ==
-  x = 0 => ["0"]
-  x = 1 => ["1"]
   IDENTP x and get_database(x, 'NILADIC) => LIST x
   x
 
@@ -168,7 +164,7 @@ postCategory (u is ['CATEGORY,:l]) ==
     $insidePostCategoryIfTrue: local := true
     postTran x
 
-postComma u == postTuple comma2Tuple u
+postComma(u) == ["@Tuple", :postTranList(postFlatten(u, ","))]
 
 comma2Tuple u == ["@Tuple", :postFlatten(u, ",")]
 
@@ -248,10 +244,6 @@ postMapping u  ==
   ['Mapping,postTran target,:unTuple postTran source]
 
 postRepeat ['REPEAT,:m,x] == ['REPEAT,:postIteratorList m,postTran x]
-
-postSEGMENT ['SEGMENT,a,b] ==
-  key:= [a,'"..",:(b => [b]; nil)]
-  postError ['"   Improper placement of segment",:bright key]
 
 postCollect [constructOp,:m,x] ==
   x is [['Sel, D, 'construct], :y] =>
@@ -352,13 +344,6 @@ postType typ ==
     LIST ['Mapping,postTran target,:unTuple postTran source]
   typ is ["->",target] => LIST ['Mapping,postTran target]
   LIST postTran typ
-
-postTuple u ==
-  u is ["@Tuple"] => u
-  u is ["@Tuple", :l, a] => (["@Tuple", :postTranList rest u])
-
-postWhere ["where",a,b] ==
-    ["where", postTran a, postTran b]
 
 postWith ["with",a] ==
   $insidePostCategoryIfTrue: local := true

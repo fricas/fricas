@@ -171,7 +171,15 @@ parse_KEYWORD() == parse_token("KEYWORD")
 parse_ARGUMENT_DESIGNATOR() == parse_token("ARGUMENT-DESIGNATOR")
 parse_SPADFLOAT() == parse_token("SPADFLOAT")
 parse_IDENTIFIER() == parse_token("IDENTIFIER")
-parse_NUMBER() == parse_token("NUMBER")
+parse_NUMBER() ==
+    if res := parse_token("NUMBER") then
+        el1 := POP($reduction_stack)
+        el1 :=
+            el1 = 0 => ["0"]
+            el1 = 1 => ["1"]
+            el1
+        PUSH(el1, $reduction_stack)
+    res
 
 push_lform0(tag) ==
     push_reduction("dummy", tag)
