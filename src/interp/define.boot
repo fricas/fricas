@@ -241,8 +241,8 @@ compDefineCategory2(form, signature, body, m, e,
     $functorForm : local := sform
     $formalArgList:= [:sargl,:$formalArgList]
     aList:= [[a,:sa] for a in argl for sa in sargl]
-    formalBody:= SUBLIS(aList,body)
-    signature' := SUBLIS(aList,signature')
+    formalBody := sub_params(aList, body)
+    signature' := sub_params(aList, signature')
 --Begin lines for category default definitions
     $functionStats: local:= [0,0]
     $functorStats: local:= [0,0]
@@ -273,7 +273,7 @@ compDefineCategory2(form, signature, body, m, e,
 
 --  5. give operator a 'modemap property
     pairlis:= [[a,:v] for a in argl for v in $FormalMapVariableList]
-    parSignature:= SUBLIS(pairlis,signature')
+    parSignature := sub_params(pairlis, signature')
     parForm:= SUBLIS(pairlis,form)
     --Equivalent to the following two lines, we hope
     if null sargl then
@@ -293,6 +293,15 @@ compDefineCategory2(form, signature, body, m, e,
           augLisplibModemapsFromCategory(sform, formalBody, signature',
                                          domainShell)
     [fun, '(Category), e]
+
+-- replaces parameters of a constructor in a type.  The name of an
+-- operation in a signature may be the same as name of a parameter,
+-- but is something else
+sub_params(alist, x) ==
+  atom x => SUBLIS(alist, x)
+  x is ['SIGNATURE, op, :rest_sig] =>
+      ['SIGNATURE, op, :sub_params(alist, rest_sig)]
+  [sub_params(alist, first(x)), :sub_params(alist, rest(x))]
 
 mkConstructor form ==
   atom form => BREAK()
@@ -378,7 +387,7 @@ compDefineFunctor1(df is ['DEF, form, signature, body],
     if $insideCategoryPackageIfTrue~= true  then
         e := augModemapsFromCategory('%, '%, target, e)
     $signature:= signature'
-    parSignature:= SUBLIS($pairlis,signature')
+    parSignature := sub_params($pairlis, signature')
     parForm:= SUBLIS($pairlis,form)
 
 --  (3.1) now make a list of the functor's local parameters; for

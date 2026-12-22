@@ -61,3 +61,31 @@ CompilerTestsDomain(A : CompilerTestsCategory) : CompilerTestsCategory == A
 )abbrev domain CTESTSI CompilerTestsInteger
 ++ Integers as a member of CompilerTestsCategory.
 CompilerTestsInteger() : CompilerTestsCategory == Integer
+
+)abbrev category CTESTSO CompilerTestsOperationD
+++ The operation D has the same name as the parameter.
+CompilerTestsOperationD(D : Type) : Category == Type with
+    D : % -> Integer
+      ++ D(x) is different from the parameter.
+    box : D -> %
+      ++ box(x) makes an element.
+
+)abbrev domain CTESTSP CompilerTestsParameterD
+++ The parameter has the same name as an exported operation.
+CompilerTestsParameterD(D : Type) : CompilerTestsOperationD(D) with
+    unbox : % -> D
+      ++ unbox(x) is the inverse of box.
+  == add
+    Rep := D
+    box(x) == x pretend %
+    unbox(x) == x pretend D
+    D(x : %) : Integer == 17
+
+)abbrev package CTESTSQ CompilerTestsUseD
+++ Uses the operation D of CompilerTestsParameterD.
+CompilerTestsUseD(R : Type) : with
+    useD : R -> Integer
+      ++ useD(x) applies D to box(x).
+  == add
+    P ==> CompilerTestsParameterD(R)
+    useD(x) == D(box(x)$P)$P

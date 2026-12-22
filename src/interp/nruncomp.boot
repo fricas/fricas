@@ -621,10 +621,11 @@ sub_in_cond(pairlis, cond) ==
 
 sub_in_oplist(pairlis, oplist) ==
     res := []
-    for [op_sig, cond, imp] in oplist repeat
-        op_sig2 := SUBLIS(pairlis, op_sig)
+    for [[op, :sig], cond, imp] in oplist repeat
+        -- op may have the same name as a parameter
+        sig2 := SUBLIS(pairlis, sig)
         cond2 := sub_in_cond(pairlis, cond)
-        res := cons([op_sig2, cond2, imp], res)
+        res := cons([[op, :sig2], cond2, imp], res)
     nreverse(res)
 
 NRTmakeSlot1Info(form, base_shell) ==
