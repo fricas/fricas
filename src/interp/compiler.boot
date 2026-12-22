@@ -1120,7 +1120,11 @@ needs_arguments?(t, e) ==
 
 compColon([":",f,t],m,e) ==
   needs_arguments?(t, e) =>
-    userError([t, '" needs arguments, it is not a type"])
+    form := get_database(t, 'CONSTRUCTORFORM)
+    expected :=
+        form => STRCONC('", ", outputDomainConstructor(form), '" expected")
+        '""
+    userError([STRCONC(PNAME(t), '" needs arguments", expected)])
   t:=
     atom t and (t':= assoc(t,getDomainsInScope e)) => t'
     isDomainForm(t,e) and not $insideCategoryIfTrue =>
