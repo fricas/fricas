@@ -5,6 +5,9 @@
 )library CTESTSD CTESTSC
 
 )set break resume
+-- should fail
+)compile ts2.spad
+
 )expose UnittestCount UnittestAux Unittest
 
 testsuite "compiler tests"
@@ -39,5 +42,13 @@ testcase "library loaded before its argument category"
 cT := CompilerTestsDomain(CompilerTestsInteger)
 testEquals("unparse(cT::InputForm)",
            "_"CompilerTestsDomain(CompilerTestsInteger())_"")
+
+testcase "type without arguments is an error (issue #261)"
+
+-- is the constructor in the library?
+compiled? c == not(null?(get_database(c, 'CONSTRUCTORMODEMAP)$Lisp)$SExpression)
+
+testTrue("compiled?('CompilerTests1)")
+testTrue("not compiled?('CompilerTests2)")
 
 statistics()
