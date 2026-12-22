@@ -1110,7 +1110,17 @@ compCase1(x,m,e) ==
   fn:= (or/[selfn for [cond,selfn] in u | cond=true]) or return nil
   [["call",fn,x'],$Boolean,e']
 
+-- true if t is the bare name of a constructor or function which needs
+-- arguments, so that t alone is not a type
+needs_arguments?(t, e) ==
+  not(IDENTP(t)) => false
+  t1 := assoc(t, getDomainsInScope(e)) => not(null(rest(t1)))
+  m := getmode(t, e) => m is ["Mapping", ., ., :.]
+  get_database(t, 'CONSTRUCTORKIND) and not(get_database(t, 'NILADIC))
+
 compColon([":",f,t],m,e) ==
+  needs_arguments?(t, e) =>
+    userError([t, '" needs arguments, it is not a type"])
   t:=
     atom t and (t':= assoc(t,getDomainsInScope e)) => t'
     isDomainForm(t,e) and not $insideCategoryIfTrue =>
