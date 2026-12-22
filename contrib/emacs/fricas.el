@@ -1043,8 +1043,7 @@ str. Returns:
          (output-length (length str))
          ;; the first branch of the or clause tries to determine whether a
          ;; marker was possibly cut into two pieces.
-         (end-pos (or (and (not (eq (aref str (1- output-length))
-                                    ?\n)) ;; last char is a newline
+         (end-pos (or (and (not (string-suffix-p "\n" str))
                            (string-match "\e" str
                                          (max ind (- output-length
                                                      fricas-max-marker-length))))
